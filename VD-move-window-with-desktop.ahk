@@ -1,34 +1,24 @@
 ;FROM https://superuser.com/questions/1685845/moving-current-window-to-another-desktop-in-windows-11-using-shortcut-keys
 
-;#SETUP START
-#SingleInstance force
-ListLines 0
-SendMode "Input" ; Recommended for new scripts due to its superior speed and reliability.
-SetWorkingDir A_ScriptDir ; Ensures a consistent starting directory.
-KeyHistory 0
-#WinActivateForce
-
-ProcessSetPriority "H"
-
-SetWinDelay -1
-SetControlDelay -1
+#Include _Features.ahk
 
 ; Include the library
 #Include ../VD.ahk/VD.ah2
 ; VD.init() ; COMMENT OUT `static dummyStatic1 := VD.init()` if you don't want to init at start of script
-;#SETUP END
 
 VD.createUntil(3) ; Create until we have at least 3 virtual desktops
 
 DEBUG_LOG := false ; true logs each switch to %TEMP%\VD-move-window.log
 
-; Move active window to the previous/next desktop and follow it
-^#+Left:: SwitchDesktop(-1, true)
-^#+Right:: SwitchDesktop(1, true)
-
-; Override the default Win+Ctrl+Left/Right to switch instantly (no animation)
-^#Left:: SwitchDesktop(-1)
-^#Right:: SwitchDesktop(1)
+; ^ = control, # = win, ! = alt, + = shift
+Features.Add("Desktops", [
+    ; Override the default Win+Ctrl+Left/Right to switch instantly (no animation)
+    ["Previous desktop", "^#Left", () => SwitchDesktop(-1)],
+    ["Next desktop", "^#Right", () => SwitchDesktop(1)],
+    ; Move active window to the previous/next desktop and follow it
+    ["Move window to previous desktop", "^#+Left", () => SwitchDesktop(-1, true)],
+    ["Move window to next desktop", "^#+Right", () => SwitchDesktop(1, true)],
+])
 
 SwitchDesktop(direction, bringActiveWindow := false) {
     ; Finish this press before handling the next one, so fast presses queue up instead of interleaving

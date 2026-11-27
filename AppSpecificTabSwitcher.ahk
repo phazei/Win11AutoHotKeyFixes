@@ -4,33 +4,15 @@
 ;
 
 
-;#SETUP START
-#SingleInstance force
-ListLines 0
-SendMode "Input" ; Recommended for new scripts due to its superior speed and reliability.
-SetWorkingDir A_ScriptDir ; Ensures a consistent starting directory.
-#WinActivateForce
-
-ProcessSetPriority "H"
-
-SetWinDelay -1
-SetControlDelay -1
+#Include _Features.ahk
 
 DetectHiddenWindows False ; Prevents showing hidden windows from other desktops
 
-return
-; **** END INIT ****
-
-; Alt + ` - Activate NEXT Window of the same App
-
-!`:: {  ; forward
-		SwitchToSameProcess()
-	}
-
-+!`:: {  ; reverse
-		SwitchToSameProcess(true)
-	}
-
+; ^ = control, # = win, ! = alt, + = shift
+Features.Add("Same-app windows", [
+    ["Next window of this app", "!``", () => SwitchToSameProcess()],
+    ["Previous window of this app", "+!``", () => SwitchToSameProcess(true)],
+])
 
 
 SwitchToSameProcess(reverse := false) {
@@ -111,21 +93,6 @@ GetProcessWindowsArray(search) { ; Return the list of windows as an array object
         windowArray.Push(hwnd)
     }
     return windowArray
-}
-
-; Roughly the same rules Alt+Tab uses, so we skip the taskbar/desktop (both explorer.exe),
-; tool windows, dialogs owned by another window, and cloaked windows
-IsAltTabWindow(hwnd) {
-    exStyle := WinGetExStyle(hwnd)
-    if (exStyle & 0x80) && !(exStyle & 0x40000) ; WS_EX_TOOLWINDOW without WS_EX_APPWINDOW
-        return false
-    if DllCall("GetWindow", "Ptr", hwnd, "UInt", 4, "Ptr") && !(exStyle & 0x40000) ; owned window
-        return false
-    cloaked := 0
-    DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", hwnd, "UInt", 14, "UInt*", &cloaked, "UInt", 4)
-    if cloaked
-        return false
-    return !(WinGetClass(hwnd) ~= "^(Progman|WorkerW|Shell_TrayWnd|Shell_SecondaryTrayWnd)$")
 }
 
 ; Array utilities for this script

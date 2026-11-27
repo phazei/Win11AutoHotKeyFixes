@@ -36,7 +36,7 @@ _CascadeWindows(windows, area) {
 
     ; Offset each window by about a title bar's height, but squeeze the steps together when there are
     ; lots of windows so they never shrink below half the area
-    step := Round(26 * A_ScreenDPI / 96)
+    step := Round(26 * _AreaDpi(area) / 96)
     if n > 1
         step := Min(step, Floor(Min(areaW, areaH) * 0.5 / (n - 1)))
     w := areaW - step * (n - 1)
@@ -81,6 +81,14 @@ _TileWindows(windows, horizontal, area) {
         }
     }
     return count
+}
+
+; Current scaling of the monitor the area is on (A_ScreenDPI is only read at startup, so it goes stale)
+_AreaDpi(area) {
+    hMon := DllCall("MonitorFromPoint", "Int64", (area[1] & 0xFFFFFFFF) | (area[2] << 32), "UInt", 2, "Ptr")
+    if DllCall("Shcore\GetDpiForMonitor", "Ptr", hMon, "Int", 0, "UInt*", &dpiX := 0, "UInt*", &dpiY := 0) = 0
+        return dpiX
+    return A_ScreenDPI
 }
 
 ; Win10/11 windows have invisible resize borders, so position by the visible frame instead

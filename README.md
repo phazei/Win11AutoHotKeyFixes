@@ -24,7 +24,17 @@ Windows 11 window management is missing some pretty basic stuff, so these script
 | ``Alt + ` `` | Switch to the most recent other window of the same app | `AppSpecificTabSwitcher.ahk` |
 | ``Alt + Shift + ` `` | Switch to the oldest other window of the same app | `AppSpecificTabSwitcher.ahk` |
 
-Run only the scripts you want, they're independent of each other.
+You don't need to memorize these: click the tray icon for a menu of everything with its shortcut. You can also click an item to run it.
+
+## The tray menu
+
+Run `Win11AutoHotKeyFixes.ahk` and everything runs under one tray icon. Left or right click it for the menu:
+
+- Every action, grouped by feature, with its shortcut on the right. Click one to run it
+- **Features**: turn a whole feature (and its shortcuts) on or off, eg if you'd rather keep the normal `Win + Ctrl + Left / Right`. This is remembered in `settings.ini`
+- **Pause all shortcuts**, **Reload** and **Exit**
+
+If you'd rather run just one feature, each script still runs on its own too, with its own tray icon and menu. Just don't run a script on its own *and* `Win11AutoHotKeyFixes.ahk` at the same time, or the shortcuts will fire twice.
 
 ## Setup
 
@@ -58,22 +68,23 @@ These instructions assume you have [Git for Windows](https://git-scm.com/downloa
             └── Win11AutoHotKeyFixes
     ```
 
-6. Go into `Win11AutoHotKeyFixes` and double-click whichever scripts you want. They'll keep running until you close them from the AHK tray icon / dash, or restart.
+6. Go into `Win11AutoHotKeyFixes` and double-click `Win11AutoHotKeyFixes.ahk`. It'll keep running until you exit it from the tray menu, or restart.
 
-## Start them automatically with Windows
+## Start it automatically with Windows
 
-1. Right click each script you want and choose **Show more options → Create shortcut**.
+1. Right click `Win11AutoHotKeyFixes.ahk` and choose **Show more options → Create shortcut**.
 2. Press `Win + R`, type `shell:startup` and hit Enter to open your startup folder.
-3. Move the shortcuts in there.
+3. Move the shortcut in there.
 
 Or, from a PowerShell window in the `Win11AutoHotKeyFixes` folder, this does all three at once:
 
 ```powershell
-$startup = [Environment]::GetFolderPath('Startup'); $sh = New-Object -ComObject WScript.Shell
-foreach ($s in 'VD-move-window-with-desktop','VD-cascade','AppSpecificTabSwitcher') {
-    $l = $sh.CreateShortcut("$startup\$s.lnk"); $l.TargetPath = "$PWD\$s.ahk"; $l.WorkingDirectory = "$PWD"; $l.Save()
-}
+$sh = New-Object -ComObject WScript.Shell
+$l = $sh.CreateShortcut("$([Environment]::GetFolderPath('Startup'))\Win11AutoHotKeyFixes.lnk")
+$l.TargetPath = "$PWD\Win11AutoHotKeyFixes.ahk"; $l.WorkingDirectory = "$PWD"; $l.Save()
 ```
+
+If you set up the separate scripts to start with Windows before, delete their old shortcuts from that folder.
 
 ## Troubleshooting
 
@@ -83,7 +94,7 @@ If you get errors when running a script, it's almost always one of these:
 - The `VD.ahk` and `Win11AutoHotKeyFixes` folders aren't side by side, or `VD.ahk` got renamed
 - You cloned the `main` branch of **VD.ahk** instead of `v2_port`
 
-If a hotkey just doesn't do anything, check that the script is actually running (look for the green **H** icon in the tray). After a Windows update it's worth pulling the latest VD.ahk too, since it relies on undocumented Windows internals that occasionally change.
+If a hotkey just doesn't do anything, check that the script is actually running (look for the green **H** icon in the tray), and that its feature is ticked under **Features** in the tray menu. After a Windows update it's worth pulling the latest VD.ahk too, since it relies on undocumented Windows internals that occasionally change.
 
 ## Details
 

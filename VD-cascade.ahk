@@ -1,29 +1,9 @@
-;#SETUP START
-; ^ = control
-; # = win
-; ! = alt
-; + = shift
-
-#SingleInstance force
-ListLines 0
-SendMode "Input" ; Recommended for new scripts due to its superior speed and reliability.
-SetWorkingDir A_ScriptDir ; Ensures a consistent starting directory.
-KeyHistory 0
-#WinActivateForce
-
-ProcessSetPriority "H"
-
-SetWinDelay -1
-SetControlDelay -1
+#Include _Features.ahk
 
 ; Include the library
 #Include ../VD.ahk/VD.ah2
 ; VD.init() ; COMMENT OUT `static dummyStatic1 := VD.init()` if you don't want to init at start of script
 #Include ./_WinArrange.ahk
-
-;#SETUP END
-
-; VD.createUntil(3) ; Create until we have at least 3 virtual desktops
 
 TILE         := 1                    ; for WinArrange Param 1
 CASCADE      := 2                    ; for WinArrange Param 1
@@ -32,38 +12,22 @@ HORIZONTAL   := 1                    ; for WinArrange Param 3
 ZORDER       := 4                    ; for WinArrange Param 3
 CA_MARGIN    := 50                   ; margin around cascade
 
-return
-
-; ^ = control
-; # = win
-; ! = alt
-; + = shift
-
-; Do it for all windows on the current desktop
-!#V:: { ; TileWindowsVertically
-	WinArrangeDesktop(TILE, VERTICAL)
-}
-
-!#H:: { ; TileWindowsHorizontally
-	WinArrangeDesktop(TILE, HORIZONTAL)
-}
-
-!#C:: { ; CascadeWindows
-	WinArrangeDesktop(CASCADE, ZORDER)
-}
-
-; Only do it for the same processes
-+!#V:: { ; TileWindowsVertically
-	WinArrangeDesktop(TILE, VERTICAL, true)
-}
-
-+!#H:: { ; TileWindowsHorizontally
-	WinArrangeDesktop(TILE, HORIZONTAL, true)
-}
-
-+!#C:: { ; CascadeWindows
-	WinArrangeDesktop(CASCADE, ZORDER, true)
-}
+; ^ = control, # = win, ! = alt, + = shift
+Features.Add("Arrange windows", [
+    ; All windows on the current desktop
+    ["Cascade", "!#C", () => WinArrangeDesktop(CASCADE, ZORDER)],
+    ["Tile side by side", "!#V", () => WinArrangeDesktop(TILE, VERTICAL)],
+    ["Tile stacked", "!#H", () => WinArrangeDesktop(TILE, HORIZONTAL)],
+    "-",
+    ; Only windows of the active app
+    ["Cascade this app's windows", "+!#C", () => WinArrangeDesktop(CASCADE, ZORDER, true)],
+    ["Tile this app's windows side by side", "+!#V", () => WinArrangeDesktop(TILE, VERTICAL, true)],
+    ["Tile this app's windows stacked", "+!#H", () => WinArrangeDesktop(TILE, HORIZONTAL, true)],
+    "-",
+    ; Arrows for keyboards without a numpad
+    ["Bring this app's windows to front", ["+!#Up", "+!#NumpadAdd"], BringAppToFront],
+    ["Send this app's windows to back", ["+!#Down", "+!#NumpadSub"], SendAppToBack],
+])
 
 WinArrangeDesktop(arrangeType, arrangeOption, byProcess := false) {
 	windows := GetCurrentDesktopWindows(byProcess)
@@ -130,16 +94,12 @@ GetClientArea() {
     return [(left + CA_MARGIN), (top + CA_MARGIN), (right - CA_MARGIN), (bottom - CA_MARGIN)]
 }
 
-; Bring all windows of the active app to the front (arrows for keyboards without a numpad)
-+!#Up::
-+!#NumpadAdd:: {
+BringAppToFront() {
     windows := GetCurrentDesktopWindows(true)
     BringWindowsToFront(windows)
 }
 
-; Send all windows of the active app to the back
-+!#Down::
-+!#NumpadSub:: {
+SendAppToBack() {
     windows := GetCurrentDesktopWindows(true)
     for hwnd in windows
         WinMoveBottom("ahk_id " hwnd)
